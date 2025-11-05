@@ -1,0 +1,26 @@
+services:
+  # Backend Flask Service
+  - type: web
+    name: shmoul-ali-crypto-backend
+    env: python
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn --bind 0.0.0.0:$PORT wsgi:app"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: PORT
+        value: 5000
+
+  # Frontend Static Site
+  - type: web
+    name: shmoul-ali-crypto-frontend
+    env: static
+    buildCommand: "npm install && npm run build"
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://shmoul-ali-crypto-backend.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
